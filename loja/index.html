@@ -135,6 +135,8 @@ const noticeConfig={title:"Avisos",message:"Nenhum aviso no momento."};
 $("noticeTitle").textContent=noticeConfig.title;
 $("noticeMessage").textContent=noticeConfig.message;
 $("noticeArea").hidden=!noticeConfig.message.trim();
+// Os eventos onclick do HTML precisam acessar funções declaradas neste módulo.
+Object.assign(window,{openCart,closeCart,sendWhatsAppOrder,closeMeasureNotice,closeObservation,saveObservation,setFilter,choose,toggleObservation,quantityTap,removeItem,change});
 tabs();render();
 onSnapshot(collection(db,"products"),snapshot=>{
  products=snapshot.docs.map(d=>{
