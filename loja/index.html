@@ -141,7 +141,10 @@ tabs();render();
 onSnapshot(collection(db,"products"),snapshot=>{
  products=snapshot.docs.map(d=>{
   const raw=d.data();
-  const measures=Array.isArray(raw.measures)&&raw.measures.length?raw.measures:[{quantity:1,unit:raw.unit||"Un",price:Number(raw.price||0)},...(Array.isArray(raw.priceTiers)?raw.priceTiers.map(t=>({quantity:Number(t.minQty),unit:raw.unit||"Un",price:Number(t.unitPrice)})):[])];
+  const sourceMeasures=Array.isArray(raw.measures)&&raw.measures.length?raw.measures:[{quantity:1,unit:raw.unit||"Un",price:Number(raw.price||0)},...(Array.isArray(raw.priceTiers)?raw.priceTiers.map(t=>({quantity:Number(t.minQty),unit:raw.unit||"Un",price:Number(t.unitPrice)})):[])];
+  // Remove opções repetidas: se restar só uma medida, ela é aplicada automaticamente sem card de seleção.
+  const seenMeasures=new Set();
+  const measures=sourceMeasures.filter(m=>{const key=[norm(m.unit||"Un"),Number(m.quantity||m.lotSize||1),Number(m.capacity||0),String(m.capacityUnit||"")].join("|");if(seenMeasures.has(key))return false;seenMeasures.add(key);return true});
   return{id:d.id,...raw,category:raw.category||"Outros",measures};
  }).filter(p=>p.id!=="bot"&&p.id!=="_config"&&p.archived!==true&&p.active!==false);
  for(const id of Object.keys(cart))if(!products.some(p=>p.id===id))delete cart[id];
